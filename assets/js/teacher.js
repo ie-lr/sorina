@@ -733,7 +733,12 @@ window.TeacherPanel = (function () {
   }
 
   function isNursery2Section(className) {
-    return String(className || '').trim().toLowerCase().replace(/[\s\-_]+/g, '') === 'nursery2' || String(className || '').trim().toLowerCase().replace(/[\s\-_]+/g, '') === 'nursery1';
+    const s = String(className || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\s\-_]+/g, '');
+    
+  return ['k1', 'k2'].includes(s);
   }
 
   function isNurserySection(className) {
