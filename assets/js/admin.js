@@ -3153,12 +3153,24 @@ window.AdminPanel = (function () {
     }
     function any(rec){return scoreKeys.some(k=>String(rec[k]??'').trim()!=='');}
     function complete(rec){return scoreKeys.every(k=>String(rec[k]??'').trim()!=='');}
-function isNurseryClass(cls){
-  const s=String(cls||'').trim().toLowerCase().replace(/[\s\-_]+/g,'');
-  if(!s)return false;
-  return s.startsWith('nursery')||s.startsWith('kindergarten')||['k1','k2','kg1','kg2','prek','daycare','creche','abc'].includes(s);}
+function isNurseryClass(cls) {
+  const s = String(cls || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s\-_]+/g, '');
 
-    function isNursery2Class(cls){const k=String(cls||'').trim().toLowerCase().replace(/[\s\-_]+/g,'');return k==='nursery1'||k==='nursery2';}
+  if (!s) return false;
+
+  return (
+    s.startsWith('nursery') ||
+    s.startsWith('kindergarten') ||
+    s === 'k1' ||
+    s === 'k2' ||
+    s === 'kg1' ||
+    s === 'kg2' ||
+    ['prek', 'daycare', 'creche', 'abc'].includes(s)
+  );
+}
     function currentIsNursery(){return isNurseryClass(document.getElementById('agClass').value);}
 function valid(v){if(v==='')return true;const c=String(document.getElementById('agClass').value||'').trim().toLowerCase().replace(/[\s\-_]+/g,'');const nur=c.startsWith('nursery')||c.startsWith('kindergarten')||['k1','k2','kg1','kg2','prek','daycare','creche','abc'].includes(c);if(isNursery2Class(document.getElementById('agClass').value))return ['1','2','3','4','5'].includes(String(v).trim());if(nur)return ['A','B','C'].includes(String(v).trim().toUpperCase());return Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100;}    function statusOf(rec){if(rec.status==='submitted')return 'submitted'; if(complete(rec))return 'complete'; return any(rec)?'incomplete':'notstarted';}
     function updateSummary(){const rows=[...document.querySelectorAll('#agBody tr[data-id]')];let c=0,m=0,s=0,d=0;rows.forEach(tr=>{const r={};tr.querySelectorAll('.ag-score').forEach(i=>r[i.dataset.p]=i.value.trim());const st=statusOf(r);if(st==='complete'||st==='submitted')c++;if(st==='incomplete'||st==='notstarted')m++;if(tr.dataset.originalStatus==='submitted'||st==='submitted')s++;if(tr.dataset.dirty==='1')d++;});document.getElementById('agTotal').textContent=rows.length;document.getElementById('agComplete').textContent=c;document.getElementById('agMissing').textContent=m;document.getElementById('agSubmitted').textContent=s;document.getElementById('agDirty').textContent=d;}
