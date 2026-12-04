@@ -3153,23 +3153,13 @@ window.AdminPanel = (function () {
     }
     function any(rec){return scoreKeys.some(k=>String(rec[k]??'').trim()!=='');}
     function complete(rec){return scoreKeys.every(k=>String(rec[k]??'').trim()!=='');}
-function isNurseryClass(cls) {
-  const s = String(cls || '')
+function isNursery2Section(className) {
+  const s = String(className || '')
     .trim()
     .toLowerCase()
     .replace(/[\s\-_]+/g, '');
 
-  if (!s) return false;
-
-  return (
-    s.startsWith('nursery') ||
-    s.startsWith('kindergarten') ||
-    s === 'k1' ||
-    s === 'k2' ||
-    s === 'kg1' ||
-    s === 'kg2' ||
-    ['prek', 'daycare', 'creche', 'abc'].includes(s)
-  );
+  return ['k1', 'k2'].includes(s);
 }
     function currentIsNursery(){return isNurseryClass(document.getElementById('agClass').value);}
 function valid(v){if(v==='')return true;const c=String(document.getElementById('agClass').value||'').trim().toLowerCase().replace(/[\s\-_]+/g,'');const nur=c.startsWith('nursery')||c.startsWith('kindergarten')||['k1','k2','kg1','kg2','prek','daycare','creche','abc'].includes(c);if(isNursery2Class(document.getElementById('agClass').value))return ['1','2','3','4','5'].includes(String(v).trim());if(nur)return ['A','B','C'].includes(String(v).trim().toUpperCase());return Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100;}    function statusOf(rec){if(rec.status==='submitted')return 'submitted'; if(complete(rec))return 'complete'; return any(rec)?'incomplete':'notstarted';}
