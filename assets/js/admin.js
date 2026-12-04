@@ -3214,13 +3214,7 @@ function valid(v){if(v==='')return true;const c=String(document.getElementById('
           grades.push({studentId:sId,baseVersion:baseVersion,changes:changes});
         }
       });
-     if(invalid){
-  API.toastNotification(
-    'Correct invalid scores (0–100, A/B/C, or 1–5 for K1 and K2) before saving.',
-    true
-  );
-  return;
-}
+if(invalid){API.toastNotification('Correct invalid scores (0–100, A/B/C, or 1–5 for Nursery 1 & 2) before saving.',true);return;}
       if(!grades.length){API.toastNotification('No unsaved grade changes on this screen.');return;}
       if(mode==='submitted'&&incomplete&&!confirm('Some selected students do not have all grading periods completed. Submit these grades anyway?'))return;
       const r=await API.callBackend('teacherSubmitGrades',{teacherId:currentUser.id,actorRole:'admin',actorName:currentUser.name||'Administrator',className:cls,subject:subject,academicYear:selectedAcademicYear,gradeStatus:mode,grades:grades},mode==='submitted'?'Submitting official grades...':'Saving grade draft...');
