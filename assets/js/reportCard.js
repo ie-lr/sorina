@@ -114,13 +114,9 @@ const ReportCard = (function () {
   }
 
 function mode(rcData) {
-  const cls = String(
-    rcData.student?.className || rcData.student?.grade || ''
-  ).trim().toUpperCase();
-
-  if (['K1', 'K2'].includes(cls)) {
-    return 'NUMERIC_1_5';
-  }
+  if (rcData.gradingScaleType) return rcData.gradingScaleType;
+  return rcData.isNursery ? 'LETTER_ABC' : 'NUMERIC_100';
+}
 
   if (rcData.gradingScaleType) return rcData.gradingScaleType;
 
