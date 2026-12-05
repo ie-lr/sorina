@@ -422,6 +422,16 @@ window.TeacherPanel = (function () {
     if (rows.length === 0) return;
 
     const gradesPayload = [];
+    let invalidMsg = '';
+    const scale5 = isNursery2Section(selectedClass);
+    const letters = isNurserySection(selectedClass);
+    const isValidGrade = (v) => {
+      if (v === '') return true;
+      if (scale5) return ['1', '2', '3', '4', '5'].includes(v);
+      if (letters) return ['A', 'B', 'C'].includes(v.toUpperCase());
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 && n <= 100;
+    };
     rows.forEach(tr => {
       const sId = tr.dataset.studentId;
       const baseVersion = Number(tr.dataset.version) || 1;
@@ -430,7 +440,12 @@ window.TeacherPanel = (function () {
       tr.querySelectorAll('.score-input').forEach(inp => {
         const period = inp.dataset.period;
         const originalVal = inp.dataset.originalVal || '';
-        const currentVal = inp.value.trim();
+        const currentVal = letters ? inp.value.trim().toUpperCase() : inp.value.trim();
+        if (!isValidGrade(currentVal)) {
+          invalidMsg = scale5 ? 'K1 and K2 grades must be from 1 to 5.'
+            : letters ? 'Nursery grades must be A, B or C.'
+            : 'Scores must be between 0 and 100.';
+        }
         if (currentVal !== originalVal) {
           changes[period] = currentVal === '' ? '' : currentVal;
           hasChanges = true;
@@ -444,6 +459,11 @@ window.TeacherPanel = (function () {
         });
       }
     });
+
+    if (invalidMsg) {
+      API.toastNotification(invalidMsg, true);
+      return;
+    }
 
     if (gradesPayload.length === 0) {
       API.toastNotification('No changes detected to save.');
@@ -732,21 +752,21 @@ window.TeacherPanel = (function () {
     return !!a && Array.isArray(a.subjects) && a.subjects.some(x => String(x).trim().toLowerCase() === String(subject).trim().toLowerCase());
   }
 
-  function isNursery2Section(className) {
-    const s = String(className || '')
-      .trim()
-      .toLowerCase()
-      .replace(/[\s\-_]+/g, '');
-    
-  return ['k1', 'k2'].includes(s);
+  function normClassName(className) {
+    return String(className || '').trim().toLowerCase().replace(/[\s\-_]+/g, '');
   }
 
+  // K1 / K2 -> 1-5 grading
+  function isNursery2Section(className) {
+    return ['k1', 'k2', 'kg1', 'kg2', 'kindergarten1', 'kindergarten2'].includes(normClassName(className));
+  }
+
+  // Nursery 1 / Nursery 2 (and similar early levels) -> A, B, C grading
   function isNurserySection(className) {
-  const s = String(className || '').trim().toLowerCase().replace(/[\s\-_]+/g, '');
-  if (!s) return false;
-  return s.startsWith('nursery') || s.startsWith('kindergarten') ||
-         ['k1', 'k2', 'kg1', 'kg2', 'prek', 'daycare', 'creche', 'abc'].includes(s);
-}
+    const s = normClassName(className);
+    if (!s || isNursery2Section(s)) return false;
+    return s.startsWith('nursery') || ['prek', 'daycare', 'creche', 'abc'].includes(s);
+  }
 
   function readFileAsDataUrl(file) {
     return new Promise((resolve) => {
