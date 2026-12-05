@@ -139,7 +139,23 @@ window.AdminPanel = (function () {
     return { className, studentCategory: category, currency: 'USD', entranceFee: 0, registrationFee: 0, tuitionTotal: 0, requirementsFee: 0, peSuitFee: 0, portalFee: 0, installments: [], extraFees: [], notSet: true };
   }
 
-  function formatGradeCell(val) {
+  // Grading-system helpers
+  // K1 / K2            -> 1-5 grading
+  // Nursery 1 / 2 (and other early-years levels) -> A, B, C grading
+  // Everything else    -> 0-100 numeric scores
+  function normClassName(className) {
+    return String(className || '').trim().toLowerCase().replace(/[\s\-_]+/g, '');
+  }
+  function isNursery2Class(className) { // 1-5 grading (K1 & K2)
+    return ['k1', 'k2', 'kg1', 'kg2', 'kindergarten1', 'kindergarten2'].includes(normClassName(className));
+  }
+  function isNurseryClass(className) { // A/B/C grading (Nursery 1 & 2 and similar)
+    const c = normClassName(className);
+    if (isNursery2Class(c)) return false;
+    return c.startsWith('nursery') || ['prek', 'daycare', 'creche', 'abc'].includes(c);
+  }
+
+  function formatGradeCell(val, cls) {
     if (val === null || val === undefined || val === '' || val === '—' || val === '-') return '—';
     const num = Number(val);
     if (isNaN(num)) {
@@ -148,6 +164,11 @@ window.AdminPanel = (function () {
       if (s === 'B' || s === 'C') return `<span class="score-blue">${escapeHtml(s)}</span>`;
       if (s === 'D' || s === 'F') return `<span class="score-red">${escapeHtml(s)}</span>`;
       return escapeHtml(s);
+    }
+    if (cls && isNursery2Class(cls)) { // K1 / K2: 1-5 scale
+      const shown = Number.isInteger(num) ? num : Math.round(num * 10) / 10;
+      const color = num >= 3 ? '#082f50' : '#dc2626';
+      return `<span style="color:${color};font-weight:800;">${shown}</span>`;
     }
     if (num >= 70) return `<span style="color:#082f50;font-weight:800;">${num}</span>`;
     if (num >= 60) return `<span style="color:#dc2626;font-weight:800;">${num}</span>`;
@@ -1003,26 +1024,26 @@ window.AdminPanel = (function () {
                       ${rows.map(r => `
                         <tr>
                           <td style="padding: 4px 6px; border: 1px solid #e2e8f0; font-weight: 600;">${escapeHtml(r.subject)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p1)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p2)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p3)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.exam1)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center; font-weight: 700;">${formatGradeCell(r.sem1Avg)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p4)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p5)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p6)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.exam2)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center; font-weight: 700;">${formatGradeCell(r.sem2Avg)}</td>
-                          <td style="padding: 4px 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; background: #f8fafc;">${formatGradeCell(r.yearlyAvg)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p1, s.className || s.grade)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p2, s.className || s.grade)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p3, s.className || s.grade)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.exam1, s.className || s.grade)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center; font-weight: 700;">${formatGradeCell(r.sem1Avg, s.className || s.grade)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p4, s.className || s.grade)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p5, s.className || s.grade)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.p6, s.className || s.grade)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center;">${formatGradeCell(r.exam2, s.className || s.grade)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #e2e8f0; text-align: center; font-weight: 700;">${formatGradeCell(r.sem2Avg, s.className || s.grade)}</td>
+                          <td style="padding: 4px 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; background: #f8fafc;">${formatGradeCell(r.yearlyAvg, s.className || s.grade)}</td>
                         </tr>
                       `).join('')}
                       <tr style="background: #f1f5f9; font-weight: 700;">
                         <td style="padding: 4px 6px; border: 1px solid #cbd5e1;">General Summary</td>
-                        <td colspan="4" style="text-align: right; padding: 4px 6px; border: 1px solid #cbd5e1; font-size: 11px;">Sem 1 Avg: <b>${formatGradeCell(summary.sem1Avg || summary.overallAverage)}</b></td>
-                        <td style="padding: 4px 5px; border: 1px solid #cbd5e1; text-align: center;">${formatGradeCell(summary.sem1Avg)}</td>
+                        <td colspan="4" style="text-align: right; padding: 4px 6px; border: 1px solid #cbd5e1; font-size: 11px;">Sem 1 Avg: <b>${formatGradeCell(summary.sem1Avg || summary.overallAverage, s.className || s.grade)}</b></td>
+                        <td style="padding: 4px 5px; border: 1px solid #cbd5e1; text-align: center;">${formatGradeCell(summary.sem1Avg, s.className || s.grade)}</td>
                         <td colspan="4" style="text-align: right; padding: 4px 6px; border: 1px solid #cbd5e1; font-size: 11px;">Rank: <b>${summary.rankSem2 || summary.rankSem1 || '—'}</b></td>
-                        <td style="padding: 4px 5px; border: 1px solid #cbd5e1; text-align: center;">${formatGradeCell(summary.sem2Avg)}</td>
-                        <td style="padding: 4px 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; background: #e2e8f0;">${formatGradeCell(summary.overallAverage)}</td>
+                        <td style="padding: 4px 5px; border: 1px solid #cbd5e1; text-align: center;">${formatGradeCell(summary.sem2Avg, s.className || s.grade)}</td>
+                        <td style="padding: 4px 5px; border: 1px solid #cbd5e1; text-align: center; font-weight: 800; background: #e2e8f0;">${formatGradeCell(summary.overallAverage, s.className || s.grade)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -3153,16 +3174,9 @@ window.AdminPanel = (function () {
     }
     function any(rec){return scoreKeys.some(k=>String(rec[k]??'').trim()!=='');}
     function complete(rec){return scoreKeys.every(k=>String(rec[k]??'').trim()!=='');}
-function isNursery2Section(className) {
-  const s = String(className || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[\s\-_]+/g, '');
-
-  return ['k1', 'k2'].includes(s);
-}
     function currentIsNursery(){return isNurseryClass(document.getElementById('agClass').value);}
-function valid(v){if(v==='')return true;const c=String(document.getElementById('agClass').value||'').trim().toLowerCase().replace(/[\s\-_]+/g,'');const nur=c.startsWith('nursery')||c.startsWith('kindergarten')||['k1','k2','kg1','kg2','prek','daycare','creche','abc'].includes(c);if(isNursery2Class(document.getElementById('agClass').value))return ['1','2','3','4','5'].includes(String(v).trim());if(nur)return ['A','B','C'].includes(String(v).trim().toUpperCase());return Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100;}    function statusOf(rec){if(rec.status==='submitted')return 'submitted'; if(complete(rec))return 'complete'; return any(rec)?'incomplete':'notstarted';}
+function valid(v){if(v==='')return true;const cls=document.getElementById('agClass').value;if(isNursery2Class(cls))return ['1','2','3','4','5'].includes(String(v).trim());if(isNurseryClass(cls))return ['A','B','C'].includes(String(v).trim().toUpperCase());return Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100;}
+    function statusOf(rec){if(rec.status==='submitted')return 'submitted'; if(complete(rec))return 'complete'; return any(rec)?'incomplete':'notstarted';}
     function updateSummary(){const rows=[...document.querySelectorAll('#agBody tr[data-id]')];let c=0,m=0,s=0,d=0;rows.forEach(tr=>{const r={};tr.querySelectorAll('.ag-score').forEach(i=>r[i.dataset.p]=i.value.trim());const st=statusOf(r);if(st==='complete'||st==='submitted')c++;if(st==='incomplete'||st==='notstarted')m++;if(tr.dataset.originalStatus==='submitted'||st==='submitted')s++;if(tr.dataset.dirty==='1')d++;});document.getElementById('agTotal').textContent=rows.length;document.getElementById('agComplete').textContent=c;document.getElementById('agMissing').textContent=m;document.getElementById('agSubmitted').textContent=s;document.getElementById('agDirty').textContent=d;}
     function draw(){
       const subject=document.getElementById('agSubject').value,q=document.getElementById('agSearch').value.trim().toLowerCase(),view=document.getElementById('agView').value;
@@ -3177,7 +3191,7 @@ function valid(v){if(v==='')return true;const c=String(document.getElementById('
         const rec=st.scores||{},stt=st.status||statusOf(rec),version=st.version||1;
         const badge=stt==='submitted'?'<span class="badge badge-success">Submitted</span>':stt==='complete'?'<span class="badge badge-info">Complete</span>':stt==='incomplete'?'<span class="badge badge-warning">In Progress</span>':'<span class="badge badge-light">Not Started</span>';
         return `<tr data-id="${escapeHtml(st.studentId)}" data-version="${version}" data-dirty="0" data-original-status="${escapeHtml(stt)}"><td><div style="font-weight:700;">${escapeHtml(st.studentName||'Unnamed Student')}</div><div style="font-size:11px;color:#64748b;">${escapeHtml(st.studentId)}</div></td>${scoreKeys.map(k=>{const val=(rec[k]!==null&&rec[k]!==undefined&&rec[k]!=='')?String(rec[k]):'';const dis=isPeriodLocked(k)?'disabled title="Period closed by the Super Administrator"':'';const cn=String(document.getElementById('agClass').value||'').trim().toLowerCase().replace(/[\s\-_]+/g,'');const nur=cn.startsWith('nursery')||cn.startsWith('kindergarten')||['k1','k2','kg1','kg2','prek','daycare','creche','abc'].includes(cn);if(isNursery2Class(document.getElementById('agClass').value)){const cv=['1','2','3','4','5'].includes(val.trim())?val.trim():'';return `<td style="text-align:center;"><select class="select-field ag-score" ${dis} data-p="${k}" data-original-val="${escapeHtml(cv)}" style="width:82px;text-align:center;font-weight:700;margin:auto;"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${cv===String(n)?'selected':''}>${n}</option>`).join('')}</select></td>`;}if(nur){const c=val.trim().toUpperCase();const cv=['A','B','C'].includes(c)?c:'';return `<td style="text-align:center;"><select class="select-field ag-score" ${dis} data-p="${k}" data-original-val="${escapeHtml(cv)}" style="width:82px;text-align:center;font-weight:700;margin:auto;"><option value="">—</option><option value="A" ${cv==='A'?'selected':''}>A</option><option value="B" ${cv==='B'?'selected':''}>B</option><option value="C" ${cv==='C'?'selected':''}>C</option></select></td>`;}return `<td style="text-align:center;"><input type="number" min="0" max="100" step="0.01" class="input-field ag-score" ${dis} data-p="${k}" data-original-val="${escapeHtml(val)}" value="${escapeHtml(val)}" style="width:82px;text-align:center;margin:auto;"></td>`;}).join('')}<td class="ag-status" style="font-size:12px;font-weight:700;">${badge}</td></tr>`;      }).join('')||'<tr><td colspan="10" style="text-align:center;padding:30px;color:#64748b;">No students match the current filters.</td></tr>';
-      document.querySelectorAll('.ag-score').forEach(input=>{input.addEventListener('input',()=>{const tr=input.closest('tr');if(!valid(input.value)){input.setCustomValidity(isNursery2Class(document.getElementById('agClass').value)?'Enter a grade from 1 to 5.':'Enter a score from 0 to 100.');input.style.borderColor='#dc2626';}else{input.setCustomValidity('');input.style.borderColor='';}tr.dataset.dirty='1';const r={};tr.querySelectorAll('.ag-score').forEach(i=>r[i.dataset.p]=i.value.trim());const st=statusOf(r);tr.querySelector('.ag-status').innerHTML=st==='submitted'?'<span class="badge badge-success">Ready to Submit</span>':complete(r)?'<span class="badge badge-info">Complete</span>':any(r)?'<span class="badge badge-warning">In Progress</span>':'<span class="badge badge-light">Not Started</span>';updateSummary();});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const a=[...document.querySelectorAll('.ag-score')],i=a.indexOf(input);if(a[i+1])a[i+1].focus();}});});
+      document.querySelectorAll('.ag-score').forEach(input=>{input.addEventListener('input',()=>{const tr=input.closest('tr');if(!valid(input.value)){input.setCustomValidity(isNursery2Class(document.getElementById('agClass').value)?'Enter a grade from 1 to 5.':isNurseryClass(document.getElementById('agClass').value)?'Select A, B or C.':'Enter a score from 0 to 100.');input.style.borderColor='#dc2626';}else{input.setCustomValidity('');input.style.borderColor='';}tr.dataset.dirty='1';const r={};tr.querySelectorAll('.ag-score').forEach(i=>r[i.dataset.p]=i.value.trim());const st=statusOf(r);tr.querySelector('.ag-status').innerHTML=st==='submitted'?'<span class="badge badge-success">Ready to Submit</span>':complete(r)?'<span class="badge badge-info">Complete</span>':any(r)?'<span class="badge badge-warning">In Progress</span>':'<span class="badge badge-light">Not Started</span>';updateSummary();});input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const a=[...document.querySelectorAll('.ag-score')],i=a.indexOf(input);if(a[i+1])a[i+1].focus();}});});
       updateSummary();
     }
     async function loadClass(){
@@ -3216,7 +3230,7 @@ function valid(v){if(v==='')return true;const c=String(document.getElementById('
           grades.push({studentId:sId,baseVersion:baseVersion,changes:changes});
         }
       });
-if(invalid){API.toastNotification('Correct invalid scores (0–100, A/B/C, or 1–5 for Nursery 1 & 2) before saving.',true);return;}
+if(invalid){API.toastNotification('Correct invalid grades before saving (0–100 for Grade 1+, 1–5 for K1 & K2, A/B/C for Nursery 1 & 2).',true);return;}
       if(!grades.length){API.toastNotification('No unsaved grade changes on this screen.');return;}
       if(mode==='submitted'&&incomplete&&!confirm('Some selected students do not have all grading periods completed. Submit these grades anyway?'))return;
       const r=await API.callBackend('teacherSubmitGrades',{teacherId:currentUser.id,actorRole:'admin',actorName:currentUser.name||'Administrator',className:cls,subject:subject,academicYear:selectedAcademicYear,gradeStatus:mode,grades:grades},mode==='submitted'?'Submitting official grades...':'Saving grade draft...');
