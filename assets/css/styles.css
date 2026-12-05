@@ -1623,3 +1623,35 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   border-radius: 8px 0 0 8px;
 }
 .id-prefix-group .id-index-input { border-radius: 0 8px 8px 0; flex: 1; min-width: 0; }
+
+/* ==========================================================================
+   STATIC (FIXED) LEFT SIDEBAR — stays in place while the page content scrolls
+   ========================================================================== */
+@media screen and (min-width: 769px) {
+  .portal-sidebar {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    bottom: 0;
+    height: auto;
+    max-height: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    z-index: 90;
+  }
+  /* Reserve the sidebar's width so content never slides underneath it */
+  .portal-sidebar + .portal-content {
+    margin-left: 250px;
+    transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .portal-sidebar.collapsed + .portal-content {
+    margin-left: 68px;
+  }
+}
+@media print {
+  .portal-sidebar + .portal-content,
+  .portal-sidebar.collapsed + .portal-content {
+    margin-left: 0 !important;
+  }
+}

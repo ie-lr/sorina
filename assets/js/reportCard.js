@@ -12,8 +12,8 @@
  *
  * Grading modes (rcData.gradingScaleType):
  *   NUMERIC_100  – 0-100, red below 70
- *   LETTER_ABC   – Daycare / Nursery 1 style A, B, C
- *   NUMERIC_1_5  – Nursery 1 & 2: grades 1-5 (5 = best), never red
+ *   LETTER_ABC   – Daycare / Nursery 1 & 2 style A, B, C
+ *   NUMERIC_1_5  – K1 & K2: grades 1-5 (5 = best), never red; averages shown to 2 decimals
  * -----------------------------------------------------------------------
  */
 
@@ -113,15 +113,10 @@ const ReportCard = (function () {
       .replace(/"/g, '&quot;');
   }
 
-function mode(rcData) {
-  if (rcData.gradingScaleType) return rcData.gradingScaleType;
-  return rcData.isNursery ? 'LETTER_ABC' : 'NUMERIC_100';
-}
-
-  if (rcData.gradingScaleType) return rcData.gradingScaleType;
-
-  return rcData.isNursery ? 'LETTER_ABC' : 'NUMERIC_100';
-}
+  function mode(rcData) {
+    if (rcData.gradingScaleType) return rcData.gradingScaleType;
+    return rcData.isNursery ? 'LETTER_ABC' : 'NUMERIC_100';
+  }
 
   function isBlank(v) {
     return v === null || v === undefined || v === '' || v === '—' || v === '-';
@@ -133,7 +128,7 @@ function mode(rcData) {
     const num = Number(val);
 
     if (m === 'NUMERIC_1_5') {
-      // Nursery 1 & 2: blue only, never red
+      // K1 & K2: blue only, never red
       return isNaN(num) ? escapeHtml(str) : `<span class="gradeBlue">${escapeHtml(str)}</span>`;
     }
     if (isNaN(num)) {
@@ -163,7 +158,7 @@ function mode(rcData) {
     });
     if (!vals.length) return '';
     const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-    if (m === 'NUMERIC_1_5') return Math.min(5, Math.max(1, Math.round(avg)));
+    if (m === 'NUMERIC_1_5') return Number(avg.toFixed(2));
     if (m === 'LETTER_ABC') return avg >= 85 ? 'A' : avg >= 70 ? 'B' : 'C';
     return Number(avg.toFixed(2));
   }

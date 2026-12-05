@@ -7,7 +7,7 @@
  * -----------------------------------------------------------------------
  */
 
-const CACHE_NAME = 'ie-school-portal-v2.8';
+const CACHE_NAME = 'ie-school-portal-v3.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
