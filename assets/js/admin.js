@@ -166,9 +166,8 @@ window.AdminPanel = (function () {
       return escapeHtml(s);
     }
     if (cls && isNursery2Class(cls)) { // K1 / K2: 1-5 scale
-      const shown = Number.isInteger(num) ? num : Math.round(num * 10) / 10;
-      const color = num >= 3 ? '#082f50' : '#dc2626';
-      return `<span style="color:${color};font-weight:800;">${shown}</span>`;
+      const shown = Number(num.toFixed(2));
+      return `<span style="color:#082f50;font-weight:800;">${shown}</span>`; // K1 / K2: never red
     }
     if (num >= 70) return `<span style="color:#082f50;font-weight:800;">${num}</span>`;
     if (num >= 60) return `<span style="color:#dc2626;font-weight:800;">${num}</span>`;
